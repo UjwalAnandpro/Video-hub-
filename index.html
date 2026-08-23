@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VideoHub - Stream, Discover & Share</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Top Navigation Bar -->
+    <header class="navbar">
+      <div class="nav-left">
+        <button class="icon-btn menu-toggle" id="menuToggle">☰</button>
+        <div class="logo">
+          <span class="logo-icon">▶</span>
+          <span class="logo-text">Video<span class="highlight">Hub</span></span>
+        </div>
+      </div>
+
+      <div class="nav-center">
+        <div class="search-bar">
+          <input type="text" id="searchInput" placeholder="Search videos, creators, tags..." autocomplete="off">
+          <button class="search-btn" id="searchBtn">🔍</button>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <button class="btn btn-primary" id="uploadModalBtn">
+          <span>+ Upload</span>
+        </button>
+        <div class="user-avatar" title="Ujwal Anand">UA</div>
+      </div>
+    </header>
+
+    <div class="main-body">
+      <!-- Sidebar Navigation -->
+      <aside class="sidebar" id="sidebar">
+        <nav class="side-nav">
+          <a href="#" class="nav-item active" data-category="all"><span class="icon">🏠</span> Home</a>
+          <a href="#" class="nav-item" data-category="trending"><span class="icon">🔥</span> Trending</a>
+          <a href="#" class="nav-item" data-category="funny"><span class="icon">😂</span> Comedy & Fun</a>
+          <a href="#" class="nav-item" data-category="tech"><span class="icon">💻</span> Tech & Coding</a>
+          <a href="#" class="nav-item" data-category="gaming"><span class="icon">🎮</span> Gaming</a>
+          <a href="#" class="nav-item" data-category="music"><span class="icon">🎵</span> Music</a>
+        </nav>
+        <div class="sidebar-divider"></div>
+        <div class="side-section-title">LIBRARY</div>
+        <nav class="side-nav">
+          <a href="#" class="nav-item" id="likedFilter"><span class="icon">👍</span> Liked Videos</a>
+          <a href="#" class="nav-item" id="localFilesFilter"><span class="icon">📁</span> Local Media</a>
+        </nav>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="content-area">
+        <!-- Category Filter Pills -->
+        <div class="category-pills" id="categoryPills">
+          <button class="pill active" data-category="all">All</button>
+          <button class="pill" data-category="funny">Funny & Memes</button>
+          <button class="pill" data-category="tech">AI & Tech</button>
+          <button class="pill" data-category="tutorials">Tutorials</button>
+          <button class="pill" data-category="nature">Nature & 4K</button>
+          <button class="pill" data-category="shorts">Shorts</button>
+        </div>
+
+        <!-- Video Player Modal / View -->
+        <div class="player-view hidden" id="playerView">
+          <div class="player-container">
+            <div class="video-wrapper">
+              <video id="mainVideoPlayer" preload="metadata" playsinline></video>
+              
+              <!-- Custom Player Controls Overlay -->
+              <div class="custom-controls" id="customControls">
+                <div class="progress-container" id="progressContainer">
+                  <div class="progress-bar" id="progressBar"></div>
+                </div>
+
+                <div class="controls-row">
+                  <div class="controls-left">
+                    <button class="ctrl-btn" id="playPauseBtn" title="Play/Pause (Space)">▶</button>
+                    <button class="ctrl-btn" id="rewindBtn" title="Rewind 10s">↺ 10s</button>
+                    <button class="ctrl-btn" id="forwardBtn" title="Forward 10s">↻ 10s</button>
+                    <div class="volume-container">
+                      <button class="ctrl-btn" id="muteBtn" title="Mute (M)">🔊</button>
+                      <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="1">
+                    </div>
+                    <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
+                  </div>
+
+                  <div class="controls-right">
+                    <select id="speedSelect" class="speed-select" title="Playback Speed">
+                      <option value="0.5">0.5x</option>
+                      <option value="0.75">0.75x</option>
+                      <option value="1" selected>1.0x (Normal)</option>
+                      <option value="1.25">1.25x</option>
+                      <option value="1.5">1.5x</option>
+                      <option value="2">2.0x</option>
+                    </select>
+                    <button class="ctrl-btn" id="pipBtn" title="Picture in Picture">🗗</button>
+                    <button class="ctrl-btn" id="fullscreenBtn" title="Fullscreen (F)">⛶</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Video Metadata & Interaction -->
+            <div class="video-details">
+              <h1 class="video-title" id="currentVideoTitle">Video Title</h1>
+              <div class="video-meta-bar">
+                <div class="creator-info">
+                  <div class="creator-avatar" id="currentCreatorAvatar">C</div>
+                  <div>
+                    <h4 id="currentCreatorName">Creator Name</h4>
+                    <span class="sub-count">128K subscribers</span>
+                  </div>
+                </div>
+
+                <div class="interaction-buttons">
+                  <button class="btn btn-outline" id="likeBtn">
+                    <span id="likeIcon">👍</span> <span id="likeCount">0</span>
+                  </button>
+                  <button class="btn btn-outline" id="shareBtn">🔗 Share</button>
+                  <button class="btn btn-outline" id="closePlayerBtn">✖ Close Player</button>
+                </div>
+              </div>
+
+              <div class="video-description-box" id="videoDescriptionBox">
+                <div class="desc-stats">
+                  <span id="currentViews">0 views</span> • <span id="currentDate">Aug 2026</span>
+                </div>
+                <p id="currentDescription">Video Description goes here...</p>
+              </div>
+
+              <!-- Comments Section -->
+              <div class="comments-section">
+                <h3>Comments (<span id="commentsCount">0</span>)</h3>
+                <form id="commentForm" class="comment-form">
+                  <input type="text" id="commentAuthor" placeholder="Your name" required style="width: 150px;">
+                  <input type="text" id="commentText" placeholder="Add a public comment..." required>
+                  <button type="submit" class="btn btn-primary">Comment</button>
+                </form>
+                <div class="comments-list" id="commentsList">
+                  <!-- Live comments populated here -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Up Next Sidebar -->
+          <div class="up-next-sidebar">
+            <h3>Up Next</h3>
+            <div class="up-next-list" id="upNextList">
+              <!-- Up next cards -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Video Grid Gallery View -->
+        <div class="video-grid-section" id="gridSection">
+          <div class="grid-header">
+            <h2 id="galleryTitle">Recommended Videos</h2>
+            <span class="video-count-badge" id="videoCountBadge">Loading...</span>
+          </div>
+          <div class="video-grid" id="videoGrid">
+            <!-- Dynamically populated video cards -->
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Upload Modal -->
+  <div class="modal hidden" id="uploadModal">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Upload New Video</h2>
+        <button class="close-modal-btn" id="closeModalBtn">✖</button>
+      </div>
+      <form id="uploadForm" class="upload-form">
+        <div class="form-group">
+          <label>Video Title</label>
+          <input type="text" id="uploadTitle" placeholder="Enter title" required>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="uploadCategory" required>
+            <option value="funny">Comedy & Fun</option>
+            <option value="tech">AI & Tech</option>
+            <option value="tutorials">Tutorials</option>
+            <option value="nature">Nature & 4K</option>
+            <option value="shorts">Shorts</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Video Source URL / Local File Path</label>
+          <input type="text" id="uploadUrl" placeholder="e.g. #funnyexpression_1080p60.mp4 or https://..." required>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="uploadDesc" rows="3" placeholder="Enter video description..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancelUploadBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add to VideoHub</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
